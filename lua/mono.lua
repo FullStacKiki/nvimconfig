@@ -27,6 +27,52 @@ M.palettes = {
     g1 = "#B5B2AA", g2 = "#8A8A8A", g3 = "#555555", g4 = "#3A3A3A",
     fg = "#2B2B2B", white = "#1E1E1E",
   },
+  -- crt: monitor a fosfori verdi anni '80 (un solo colore come mrrobot, usa M.load)
+  crt = {
+    bg = "#0a160a", bg1 = "#0f1f0f", bg2 = "#163016", bg3 = "#1f421f",
+    g1 = "#356b30", g2 = "#5fa04a", g3 = "#7cc35c", g4 = "#9ee07a",
+    fg = "#b4f08c", white = "#e0ffc8",
+  },
+  -- dusk: blu scuro opaco; arancione/rosso/blu per le parole speciali (gruppi in colors/dusk.lua).
+  -- cursor/icons: cursore normale e icone a colori (non è un tema "a un colore")
+  dusk = {
+    bg = "#1f2633", bg1 = "#252d3b", bg2 = "#2b3444", bg3 = "#36425a",
+    g1 = "#465165", g2 = "#6b7689", g3 = "#8f99ab", g4 = "#b4bccb",
+    fg = "#d5dae3", white = "#eef1f6",
+    orange = "#e8925a", red = "#e06c6c", blue = "#6fa8dc", peach = "#e0b07a", sage = "#a3bfa6",
+    rust = "#e06c6c", cyan = "#6fa8dc",
+    cursor = "normal", icons = "color",
+  },
+  -- goose: come la barra SketchyBar (~/.config/sketchybar): blu notte #1c2433, testo #e6e6e6,
+  -- elemento attivo = blocco bianco con testo scuro. Usa M.load (monocromo, distingue con grassetto)
+  goose = {
+    bg = "#1c2433", bg1 = "#222b3b", bg2 = "#2a3447", bg3 = "#36425a",
+    g1 = "#3d4860", g2 = "#6c7890", g3 = "#98a2b5", g4 = "#c2c8d3",
+    fg = "#e6e6e6", white = "#ffffff",
+    -- pastelli sul blu notte (il tocco "carino" della barra: oca e stelline)
+    pink = "#f5a9c6", sky = "#8ec9ff", mint = "#a8e6bd", peach = "#ffc59e",
+    lilac = "#c7b0ff", butter = "#f5e0a0",
+    -- per la barra in basso: modo inserimento azzurro, visuale lilla, ecc.
+    blue = "#8ec9ff", violet = "#c7b0ff", rust = "#f5a9c6", lime = "#a8e6bd", cyan = "#8ec9ff",
+    cursor = "normal", icons = "color", pill = true,
+  },
+  -- ember: nero, testo bianco, parole chiave rosso salmone (gruppi in colors/ember.lua)
+  ember = {
+    bg = "#000000", bg1 = "#0f0f0f", bg2 = "#1c1c1c", bg3 = "#2e2e2e",
+    g1 = "#2a2a2a", g2 = "#707070", g3 = "#9a9a9a", g4 = "#b4b2ab",
+    fg = "#d6d4cc", white = "#efede6",
+    kw = "#ec8797", lit = "#86d1ae", num = "#eb9cc2", fn = "#cbd994", mint = "#b6d17f", err = "#f0605a",
+    -- per barra in basso e schermata iniziale
+    red = "#ec8797", rust = "#ec8797", lime = "#86d1ae", cyan = "#86d1ae", blue = "#cbd994", violet = "#eb9cc2",
+    cursor = "normal",
+  },
+  -- void: nero puro, testo bianco-grigio, solo tipi/costanti in tinte fredde (gruppi in colors/void.lua)
+  void = {
+    bg = "#000000", bg1 = "#0e0e0e", bg2 = "#161616", bg3 = "#262626",
+    g1 = "#333333", g2 = "#5f5f5f", g3 = "#8a8a8a", g4 = "#b5b5b5",
+    fg = "#d4d4d4", white = "#f2f2f2",
+    blue = "#8fa3c8", violet = "#a99bd0", amber = "#e5a03a", red = "#d9736b",
+  },
 }
 
 function M.load(name)

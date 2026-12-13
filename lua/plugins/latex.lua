@@ -2,6 +2,18 @@
 -- Cartella appunti: ~/Appunti (preambolo e modelli in ~/Appunti/_preset).
 local APPUNTI = vim.fn.expand("~/Appunti")
 
+-- PDF scuro: fondo nero e testo bianco nel PDF stesso, senza toccare i file .tex.
+-- latexmk inserisce questo codice prima di \documentclass (carica xcolor e colora le pagine).
+-- Spazio nb lo accende/spegne (ad es. per consegnare una versione bianca).
+local SCURO = [['-usepretex=\AddToHook{begindocument/before}{\RequirePackage{xcolor}}\AddToHook{begindocument/end}{\pagecolor{black}\color{white}}']]
+local BASE = { "-verbose", "-file-line-error", "-synctex=1", "-interaction=nonstopmode" }
+if vim.g.pdf_scuro == nil then vim.g.pdf_scuro = true end
+local function latexmk_options()
+  local o = vim.deepcopy(BASE)
+  if vim.g.pdf_scuro then o[#o + 1] = SCURO end
+  return o
+end
+
 return {
   { "lervag/vimtex", lazy = false,   -- vimtex va caricato subito (lo dice la sua guida)
     init = function()
@@ -9,10 +21,7 @@ return {
       vim.g.vimtex_view_skim_sync = 1          -- il PDF segue il cursore dopo ogni compilazione
       vim.g.vimtex_view_skim_activate = 0      -- il focus resta su nvim
       vim.g.vimtex_view_skim_reading_bar = 1   -- evidenzia la riga corrispondente nel PDF
-      vim.g.vimtex_compiler_latexmk = {
-        aux_dir = ".aux",
-        options = { "-verbose", "-file-line-error", "-synctex=1", "-interaction=nonstopmode" },
-      }
+      vim.g.vimtex_compiler_latexmk = { aux_dir = ".aux", options = latexmk_options() }
       vim.g.vimtex_quickfix_open_on_warning = 0   -- la lista si apre solo per gli errori veri
       vim.g.vimtex_quickfix_mode = 2              -- …e senza rubare il cursore
       vim.g.vimtex_syntax_conceal_disable = 1
@@ -21,15 +30,14 @@ return {
     config = function()
       local group = vim.api.nvim_create_augroup("appunti_latex", { clear = true })
 
-      -- negli appunti la compilazione parte da sola all'apertura
+      -- ogni file .tex si compila da solo all'apertura: Skim si apre a destra e si aggiorna
+      -- a ogni salvataggio (latexmk in modalità continua)
       vim.api.nvim_create_autocmd("User", {
         group = group, pattern = "VimtexEventInitPost",
         callback = function()
           local file = vim.api.nvim_buf_get_name(0)
           -- i modelli in _preset non si compilano (hanno solo segnaposto)
-          if vim.startswith(file, APPUNTI .. "/") and not file:find("/_preset/", 1, true) then
-            vim.cmd("VimtexCompile")
-          end
+          if not file:find("/_preset/", 1, true) then vim.cmd("VimtexCompile") end
         end,
       })
 
@@ -98,7 +106,30 @@ return {
       })
 
       local function cmd(c) return function() vim.cmd(c) end end
+      -- Spazio r: "esegui" il .tex = salva, avvia la compilazione continua (se ferma) e mostra il PDF
+      vim.api.nvim_create_autocmd("FileType", {
+        group = group, pattern = "tex",
+        callback = function(ev)
+          vim.keymap.set("n", "<leader>r", function()
+            vim.cmd("silent write")
+            local ok, running = pcall(vim.fn.eval, "b:vimtex.compiler.is_running()")
+            if not (ok and running == 1) then vim.cmd("VimtexCompile") else vim.cmd("VimtexView") end
+          end, { buffer = ev.buf, desc = "Esegui: compila e mostra il PDF" })
+        end,
+      })
       vim.keymap.set("n", "<leader>nv", cmd("VimtexView"), { desc = "Mostra il PDF (Skim)" })
+      vim.keymap.set("n", "<leader>nb", function()
+        vim.g.pdf_scuro = not vim.g.pdf_scuro
+        vim.g.vimtex_compiler_latexmk = { aux_dir = ".aux", options = latexmk_options() }
+        if vim.b.vimtex then
+          -- il compilatore di questo file prende le nuove opzioni e ricompila da zero
+          vim.cmd("silent! VimtexStop")
+          vim.cmd("let b:vimtex.compiler.options = " .. vim.fn.string(latexmk_options()))
+          vim.cmd("silent! VimtexClean")
+          vim.cmd("VimtexCompile")
+        end
+        vim.notify("PDF " .. (vim.g.pdf_scuro and "scuro (fondo nero, testo bianco)" or "bianco"))
+      end, { desc = "PDF scuro sì/no" })
       vim.keymap.set("n", "<leader>nc", cmd("VimtexCompile"), { desc = "Compilazione continua sì/no" })
       vim.keymap.set("n", "<leader>ne", cmd("VimtexErrors"), { desc = "Errori LaTeX" })
       vim.keymap.set("n", "<leader>nx", cmd("VimtexClean"), { desc = "Pulisci file temporanei" })

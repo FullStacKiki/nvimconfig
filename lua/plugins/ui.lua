@@ -104,7 +104,28 @@ return {
         local style = (vim.g.colors_name or ""):match("^tokyonight%-(%a+)$") or "storm"
         return require("tokyonight.colors").setup({ style = style })
       end
+      -- ember: barra semplice, come vim senza plugin (percorso | riga,colonna  posizione)
+      local function plain()
+        local m = require("mono").palettes.ember
+        local s = { fg = m.fg, bg = m.bg }
+        local all = { a = s, b = s, c = s, x = s, y = s, z = s }
+        return {
+          options = {
+            theme = { normal = all, insert = all, visual = all, replace = all, command = all, terminal = all, inactive = all },
+            globalstatus = true, component_separators = "", section_separators = "",
+            disabled_filetypes = { statusline = { "intro" } },
+          },
+          sections = {
+            lualine_a = {}, lualine_b = {},
+            lualine_c = { { "filename", path = 1, symbols = { modified = " [+]", readonly = " [RO]" } } },
+            lualine_x = {},
+            lualine_y = { { "location", padding = { left = 0, right = 6 } } },
+            lualine_z = { { "progress", fmt = function(s) return s == "Top" and "Top" or s end } },
+          },
+        }
+      end
       local function opts()
+      if vim.g.colors_name == "ember" then return plain() end
       local c = palette()
       local function block(color) return { fg = c.bg_dark, bg = color, gui = "bold" } end
       local plain = { fg = c.fg_dark, bg = c.bg }
@@ -117,7 +138,10 @@ return {
             inactive = { a = plain, b = plain, c = plain },
           },
           globalstatus = true,                       -- una sola barra, in fondo
-          component_separators = "", section_separators = "",
+          component_separators = "",
+          -- goose: blocchi arrotondati come le pillole di SketchyBar
+          section_separators = (require("mono").palettes[vim.g.colors_name] or {}).pill
+            and { left = "\u{e0b4}", right = "\u{e0b6}" } or "",
           disabled_filetypes = { statusline = { "intro" } },   -- barra vuota sulla schermata iniziale
         },
         sections = {
