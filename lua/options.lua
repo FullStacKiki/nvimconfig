@@ -49,14 +49,20 @@ local tilde = "%#EndOfBuffer#%{v:virtnum == 0 ? '~' : ' '} "
 local numbers = " %=%{v:virtnum == 0 ? v:lnum : ''} "
 local filebar = "%#EmberFile# %{v:lua.require'options_bar'.path()} %#WinBar#%m"
 o.statuscolumn = tilde
+-- Col tema vscode: numeri larghi, linguette in alto, breadcrumb e guide di indentazione (│).
+local vsnumbers = "   %=%{v:virtnum == 0 ? v:lnum : ''}    "
 local function decorate(win)
   local buf = vim.api.nvim_win_get_buf(win)
   local file = vim.bo[buf].buftype == ""
   local ember = vim.g.colors_name == "ember"
-  vim.wo[win].statuscolumn = not file and "" or ember and numbers or tilde
-  vim.wo[win].number = file and ember
+  local vscode = vim.g.colors_name == "vscode"
+  vim.wo[win].statuscolumn = not file and "" or ember and numbers or vscode and vsnumbers or tilde
+  vim.wo[win].number = file and (ember or vscode)
+  vim.wo[win].list = file and vscode
+  vim.wo[win].listchars = vscode and "tab:│ ,leadmultispace:│ ,trail: ,nbsp:␣" or vim.o.listchars
   if vim.bo[buf].filetype ~= "neo-tree" then
-    vim.wo[win].winbar = (file and ember and vim.api.nvim_buf_get_name(buf) ~= "") and filebar or ""
+    local named = file and vim.api.nvim_buf_get_name(buf) ~= ""
+    vim.wo[win].winbar = (named and ember) and filebar or ""   -- vscode: il nome è già nella linguetta
   end
 end
 vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TermOpen" }, {
@@ -64,6 +70,10 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TermOpen" }, {
 })
 vim.api.nvim_create_autocmd("ColorScheme", {
   callback = function()
+    local vscode = vim.g.colors_name == "vscode"
+    vim.o.showtabline = vscode and 2 or 0
+    vim.o.cmdheight = vscode and 0 or 1   -- vscode: barra di stato attaccata al fondo
+    vim.o.tabline = vscode and "%!v:lua.require'options_bar'.tabline()" or ""
     for _, w in ipairs(vim.api.nvim_list_wins()) do decorate(w) end
   end,
 })

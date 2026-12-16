@@ -124,8 +124,42 @@ return {
           },
         }
       end
+      -- vscode: barra piatta come quella di VS Code (ramo, errori | modo, Ln/Col, spazi, codifica, LF, lingua)
+      local function vscode()
+        local s = { fg = "#787c99", bg = "#16161e" }
+        local all = { a = s, b = s, c = s, x = s, y = s, z = s }
+        local names = { n = "NORMAL", i = "INSERT", v = "VISUAL", V = "VISUAL LINE", ["\22"] = "VISUAL BLOCK",
+          R = "REPLACE", c = "COMMAND", t = "TERMINAL" }
+        return {
+          options = {
+            theme = { normal = all, insert = all, visual = all, replace = all, command = all, terminal = all, inactive = all },
+            globalstatus = true, component_separators = "", section_separators = "",
+            disabled_filetypes = { statusline = { "intro" } },
+          },
+          sections = {
+            lualine_a = { { "branch", icon = "\u{e725}", padding = { left = 2, right = 1 } } },
+            lualine_b = { { "diagnostics", sections = { "error", "warn" }, always_visible = true,
+              symbols = { error = "\u{ea87} ", warn = "\u{ea6c} " },
+              diagnostics_color = { error = s, warn = s } } },
+            lualine_c = { { function()
+              return "-- " .. (names[vim.fn.mode():sub(1, 1)] or vim.fn.mode()) .. " --"
+            end, padding = { left = 2, right = 1 } } },
+            lualine_x = {
+              { function() return ("Ln %d, Col %d"):format(vim.fn.line("."), vim.fn.virtcol(".")) end },
+              { function() return (vim.bo.expandtab and "Spaces: " or "Tab Size: ") .. vim.bo.shiftwidth end },
+              { function() return (vim.bo.fileencoding ~= "" and vim.bo.fileencoding or vim.o.encoding):upper() end },
+              { function() return ({ unix = "LF", dos = "CRLF", mac = "CR" })[vim.bo.fileformat] end },
+            },
+            lualine_y = {},
+            lualine_z = { { "filetype", icons_enabled = false, padding = { left = 1, right = 2 },
+              fmt = function(ft) return ({ c = "C", cpp = "C++", tex = "LaTeX", lua = "Lua",
+                python = "Python", markdown = "Markdown" })[ft] or ft end } },
+          },
+        }
+      end
       local function opts()
       if vim.g.colors_name == "ember" then return plain() end
+      if vim.g.colors_name == "vscode" then return vscode() end
       local c = palette()
       local function block(color) return { fg = c.bg_dark, bg = color, gui = "bold" } end
       local plain = { fg = c.fg_dark, bg = c.bg }

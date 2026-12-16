@@ -1,7 +1,7 @@
 -- Impostazioni extra di kitty per tema (oltre a sfondo e testo, presi dal tema stesso).
 -- theme.lua rilegge questo file a ogni cambio tema: le modifiche valgono anche
 -- nei nvim già aperti, senza riavviarli.
-return {
+local T = {
   mrrobot = {
     -- font dei PC IBM in modalità testo/DOS (BigBlue Terminal, versione Plus con accenti e icone).
     -- Altri provati: "3270NFM-SemCond" (25 pt), "PressStart2P-Regular" (15 pt), "HeavyDataNF" (20 pt)
@@ -231,3 +231,35 @@ return {
     "ZSH_HIGHLIGHT_STYLES[comment]='fg=#565f89'",
   },
 }
+
+-- vscode: Menlo come VS Code su Mac, righe ariose
+T.vscode = {
+  "font_family      Menlo",
+  "bold_font        auto",
+  "italic_font      auto",
+  "bold_italic_font auto",
+  "font_size        16.0",
+  "modify_font cell_width 100%",
+  "modify_font cell_height 130%",
+  "disable_ligatures always",
+  "text_composition_strategy platform",
+  "cursor #c0caf5", "cursor_text_color #1a1b26",
+  "selection_background #283457", "selection_foreground none",
+}
+
+-- Tokyo Night (tutte e quattro le varianti): font più piccolo e lineare del Maple Mono di kitty.conf
+local tokyo = {
+  "font_family      JetBrainsMono Nerd Font Mono",
+  "bold_font        auto",
+  "italic_font      auto",
+  "bold_italic_font auto",
+  "font_size        19.0",
+  "modify_font cell_width 100%",
+  "modify_font cell_height 108%",
+  "disable_ligatures always",
+}
+for _, v in ipairs({ "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day" }) do
+  T[v] = tokyo
+end
+
+return T

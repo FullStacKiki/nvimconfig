@@ -4,7 +4,7 @@ local M = {}
 local SAVE = vim.fn.stdpath("state") .. "/colorscheme"
 local KITTY = vim.fn.expand("~/.config/kitty/nvim-theme.conf")
 local DEFAULT = "tokyonight-storm"
-local FAVORITES = { "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day", "mrrobot", "phosphor", "paper", "void", "dusk", "ember", "goose" }
+local FAVORITES = { "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day", "mrrobot", "phosphor", "paper", "void", "dusk", "ember", "goose", "vscode" }
 
 -- impostazioni extra di kitty per tema: in kitty_themes.lua, riletto ogni volta
 local EXTRA_FILE = vim.fn.stdpath("config") .. "/lua/kitty_themes.lua"
