@@ -247,6 +247,38 @@ T.vscode = {
   "selection_background #283457", "selection_foreground none",
 }
 
+-- sublime: editor chiaro su macOS (fondo bianco, cremisi/indaco/blu), Menlo
+T.sublime = {
+  "font_family      Menlo",
+  "bold_font        auto",
+  "italic_font      auto",
+  "bold_italic_font auto",
+  "font_size        16.0",
+  "modify_font cell_width 100%",
+  "modify_font cell_height 125%",
+  "disable_ligatures always",
+  "text_composition_strategy 2.4 40",   -- testo più spesso, come nell'immagine di riferimento
+  "background_opacity 1.0",
+  "cursor #333333", "cursor_text_color #ffffff",
+  "selection_background #d8dcdf", "selection_foreground none",
+  "color0 #333333", "color8 #969696", "color1 #e3003a", "color9 #e3003a",
+  "color2 #2b7a3b", "color10 #3a9a4d", "color3 #b06a00", "color11 #c76b00",
+  "color4 #0050f0", "color12 #0050f0", "color5 #7c00f5", "color13 #7c00f5",
+  "color6 #3f9a9a", "color14 #5fb4b4", "color7 #8a8d91", "color15 #333333",
+  zsh = {
+    "ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#b3b6b9'",
+    "ZSH_HIGHLIGHT_STYLES[command]='fg=#e3003a'",
+    "ZSH_HIGHLIGHT_STYLES[builtin]='fg=#7c00f5'",
+    "ZSH_HIGHLIGHT_STYLES[alias]='fg=#0050f0'",
+    "ZSH_HIGHLIGHT_STYLES[arg0]='fg=#e3003a'",
+    "ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#ec5f66'",
+    "ZSH_HIGHLIGHT_STYLES[path]='fg=#333333,underline'",
+    "ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#1a0fae'",
+    "ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#1a0fae'",
+    "ZSH_HIGHLIGHT_STYLES[comment]='fg=#999999'",
+  },
+}
+
 -- Tokyo Night (tutte e quattro le varianti): font più piccolo e lineare del Maple Mono di kitty.conf
 local tokyo = {
   "font_family      JetBrainsMono Nerd Font Mono",

@@ -126,7 +126,8 @@ return {
       end
       -- vscode: barra piatta come quella di VS Code (ramo, errori | modo, Ln/Col, spazi, codifica, LF, lingua)
       local function vscode()
-        local s = { fg = "#787c99", bg = "#16161e" }
+        local sub = vim.g.colors_name == "sublime"   -- sublime: stessa barra, chiara, "Line x, Column y"
+        local s = sub and { fg = "#5a5d61", bg = "#e7e9eb" } or { fg = "#787c99", bg = "#16161e" }
         local all = { a = s, b = s, c = s, x = s, y = s, z = s }
         local names = { n = "NORMAL", i = "INSERT", v = "VISUAL", V = "VISUAL LINE", ["\22"] = "VISUAL BLOCK",
           R = "REPLACE", c = "COMMAND", t = "TERMINAL" }
@@ -145,7 +146,7 @@ return {
               return "-- " .. (names[vim.fn.mode():sub(1, 1)] or vim.fn.mode()) .. " --"
             end, padding = { left = 2, right = 1 } } },
             lualine_x = {
-              { function() return ("Ln %d, Col %d"):format(vim.fn.line("."), vim.fn.virtcol(".")) end },
+              { function() return (sub and "Line %d, Column %d" or "Ln %d, Col %d"):format(vim.fn.line("."), vim.fn.virtcol(".")) end },
               { function() return (vim.bo.expandtab and "Spaces: " or "Tab Size: ") .. vim.bo.shiftwidth end },
               { function() return (vim.bo.fileencoding ~= "" and vim.bo.fileencoding or vim.o.encoding):upper() end },
               { function() return ({ unix = "LF", dos = "CRLF", mac = "CR" })[vim.bo.fileformat] end },
@@ -159,7 +160,7 @@ return {
       end
       local function opts()
       if vim.g.colors_name == "ember" then return plain() end
-      if vim.g.colors_name == "vscode" then return vscode() end
+      if vim.g.colors_name == "vscode" or vim.g.colors_name == "sublime" then return vscode() end
       local c = palette()
       local function block(color) return { fg = c.bg_dark, bg = color, gui = "bold" } end
       local plain = { fg = c.fg_dark, bg = c.bg }
