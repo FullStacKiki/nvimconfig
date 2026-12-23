@@ -158,6 +158,26 @@ return {
           },
         }
       end
+      -- ink: la barra di vim com'è di serie, in negativo: file [+]      riga,colonna      Bot
+      local function ink()
+        local s = { fg = "#ffffff", bg = "#000000", gui = "bold" }
+        local all = { a = s, b = s, c = s, x = s, y = s, z = s }
+        return {
+          options = {
+            theme = { normal = all, insert = all, visual = all, replace = all, command = all, terminal = all, inactive = all },
+            globalstatus = true, component_separators = "", section_separators = "",
+            disabled_filetypes = { statusline = { "intro" } },
+          },
+          sections = {
+            lualine_a = {}, lualine_b = {},
+            lualine_c = { { "filename", path = 1, padding = 0, symbols = { modified = "[+]", readonly = "[RO]" } } },
+            lualine_x = { { function()
+              return ("%-14s"):format(vim.fn.line(".") .. "," .. vim.fn.virtcol(".")) .. "%P"
+            end, padding = 0 } },
+            lualine_y = {}, lualine_z = {},
+          },
+        }
+      end
       -- ash: modo, ramo e file sono già nella barra in alto (options_bar.lua); qui il resto
       local function ash()
         local bar = { fg = "#aaa7ab", bg = "#222222" }
@@ -182,6 +202,7 @@ return {
       end
       local function opts()
       if vim.g.colors_name == "ash" then return ash() end
+      if vim.g.colors_name == "ink" then return ink() end
       if vim.g.colors_name == "ember" then return plain() end
       if vim.g.colors_name == "vscode" or vim.g.colors_name == "sublime" then return vscode() end
       local c = palette()

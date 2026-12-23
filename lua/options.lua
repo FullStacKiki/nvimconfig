@@ -51,14 +51,23 @@ local filebar = "%#EmberFile# %{v:lua.require'options_bar'.path()} %#WinBar#%m"
 o.statuscolumn = tilde
 -- Col tema vscode: numeri larghi, linguette in alto, breadcrumb e guide di indentazione (│).
 local vsnumbers = "   %=%{v:virtnum == 0 ? v:lnum : ''}    "
+local normal = { wrap = vim.o.wrap, linebreak = vim.o.linebreak, breakindent = vim.o.breakindent }   -- valori senza ink
 local function decorate(win)
   local buf = vim.api.nvim_win_get_buf(win)
   local file = vim.bo[buf].buftype == ""
   local ember = vim.g.colors_name == "ember"
   local vscode = vim.g.colors_name == "vscode" or vim.g.colors_name == "sublime"
+  local ink = vim.g.colors_name == "ink"   -- numeri semplici, righe lunghe a capo
   local ash = vim.g.colors_name == "ash"   -- numeri relativi di vim, quello corrente a sinistra
-  vim.wo[win].statuscolumn = (not file or ash) and "" or ember and numbers or vscode and vsnumbers or tilde
-  vim.wo[win].number = file and (ember or vscode or ash)
+  vim.wo[win].statuscolumn = (not file or ash or ink) and "" or ember and numbers or vscode and vsnumbers or tilde
+  vim.wo[win].number = file and (ember or vscode or ash or ink)
+  if file and ink then
+    vim.wo[win].wrap, vim.wo[win].linebreak, vim.wo[win].breakindent = true, true, true
+    vim.w[win].ink = true
+  elseif vim.w[win].ink then   -- si torna com'era solo dove l'aveva cambiato ink
+    vim.wo[win].wrap, vim.wo[win].linebreak, vim.wo[win].breakindent = normal.wrap, normal.linebreak, normal.breakindent
+    vim.w[win].ink = nil
+  end
   vim.wo[win].relativenumber = file and ash
   vim.wo[win].list = file and vscode
   vim.wo[win].listchars = vim.g.colors_name == "sublime" and "space:·,tab:→ ,nbsp:␣"

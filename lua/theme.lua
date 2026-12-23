@@ -4,7 +4,7 @@ local M = {}
 local SAVE = vim.fn.stdpath("state") .. "/colorscheme"
 local KITTY = vim.fn.expand("~/.config/kitty/nvim-theme.conf")
 local DEFAULT = "tokyonight-storm"
-local FAVORITES = { "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day", "mrrobot", "phosphor", "paper", "void", "dusk", "ember", "goose", "vscode", "sublime", "ash" }
+local FAVORITES = { "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day", "mrrobot", "phosphor", "paper", "void", "dusk", "ember", "goose", "vscode", "sublime", "ash", "ink" }
 
 -- impostazioni extra di kitty per tema: in kitty_themes.lua, riletto ogni volta
 local EXTRA_FILE = vim.fn.stdpath("config") .. "/lua/kitty_themes.lua"
@@ -106,7 +106,7 @@ function M.apply(name, save)
   if not ok then return false end
   local pal = require("mono").palettes[name]
   local mono = pal ~= nil
-  devicons(not mono or pal.icons == "color")
+  devicons((not mono and name ~= "ink") or (mono and pal.icons == "color"))
   -- temi retrò: cursore a blocco che lampeggia anche dentro nvim; gli altri temi tornano al normale
   local retro = mono and name ~= "paper" and pal.cursor ~= "normal"
   vim.o.guicursor = retro and "a:block-blinkwait300-blinkon500-blinkoff500"

@@ -311,6 +311,40 @@ T.ash = {
   },
 }
 
+-- ink: solo nero su bianco, font Fairfax HD (quello dello screenshot), margine largo.
+-- "FairfaxInk" in ~/Library/Fonts è Fairfax HD più un grassetto, che l'originale non ha
+T.ink = {
+  "font_family      FairfaxInk-Regular",
+  "bold_font        FairfaxInk-Bold",
+  "italic_font      auto",
+  "bold_italic_font auto",
+  "font_size        20.0",
+  "modify_font cell_width 100%",
+  "modify_font cell_height 104%",
+  "disable_ligatures always",
+  "text_composition_strategy platform",
+  "background_opacity 1.0",
+  "window_padding_width 20",
+  "cursor #000000", "cursor_text_color #ffffff", "cursor_shape block", "cursor_blink_interval 0",
+  "selection_background #000000", "selection_foreground #ffffff",
+  "color0 #000000", "color8 #555555", "color1 #000000", "color9 #000000",
+  "color2 #000000", "color10 #000000", "color3 #000000", "color11 #000000",
+  "color4 #000000", "color12 #000000", "color5 #000000", "color13 #000000",
+  "color6 #000000", "color14 #000000", "color7 #555555", "color15 #000000",
+  zsh = {
+    "ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#999999'",
+    "ZSH_HIGHLIGHT_STYLES[command]='none'",
+    "ZSH_HIGHLIGHT_STYLES[builtin]='none'",
+    "ZSH_HIGHLIGHT_STYLES[alias]='none'",
+    "ZSH_HIGHLIGHT_STYLES[arg0]='none'",
+    "ZSH_HIGHLIGHT_STYLES[unknown-token]='underline'",
+    "ZSH_HIGHLIGHT_STYLES[path]='underline'",
+    "ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='none'",
+    "ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='none'",
+    "ZSH_HIGHLIGHT_STYLES[comment]='none'",
+  },
+}
+
 -- Tokyo Night (tutte e quattro le varianti): font più piccolo e lineare del Maple Mono di kitty.conf
 local tokyo = {
   "font_family      JetBrainsMono Nerd Font Mono",
