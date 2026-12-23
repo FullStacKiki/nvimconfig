@@ -63,4 +63,56 @@ function M.crumbs()
     bg = vim.api.nvim_get_hl(0, { name = "WinBar", link = false }).bg })
   return s .. "%#" .. hl .. "#" .. ic .. "%#WinBar# " .. file:gsub("%%", "%%%%")
 end
+
+-- ===== tema ash: barra in alto con modo, ramo git, file e (al centro) le schede =====
+local MODES = { n = "NORMAL", i = "INSERT", v = "VISUAL", V = "V-LINE", ["\22"] = "V-BLOCK",
+  s = "SELECT", S = "S-LINE", R = "REPLACE", c = "COMMAND", t = "TERMINAL", r = "PROMPT", ["!"] = "SHELL" }
+
+-- ramo git letto da .git/HEAD (anche nei worktree, dove .git è un file); aggiornato entrando nel file
+local function branch(buf)
+  local git = vim.fs.find(".git", { path = vim.fs.dirname(vim.api.nvim_buf_get_name(buf)), upward = true })[1]
+  if not git then return "" end
+  if vim.fn.isdirectory(git) == 0 then
+    local dir = (vim.fn.readfile(git, "", 1)[1] or ""):match("^gitdir: (.+)$")
+    if not dir then return "" end
+    git = dir:sub(1, 1) == "/" and dir or vim.fs.joinpath(vim.fs.dirname(git), dir)
+  end
+  local head = git .. "/HEAD"
+  if vim.fn.filereadable(head) == 0 then return "" end
+  local line = vim.fn.readfile(head, "", 1)[1] or ""
+  return line:match("^ref: refs/heads/(.+)$") or line:sub(1, 7)
+end
+vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "BufWritePost", "ColorScheme" }, {
+  callback = function(ev)
+    if vim.g.colors_name ~= "ash" or vim.bo[ev.buf].buftype ~= "" then return end
+    vim.b[ev.buf].ash_branch = vim.api.nvim_buf_get_name(ev.buf) ~= "" and branch(ev.buf) or ""
+  end,
+})
+vim.api.nvim_create_autocmd("ModeChanged", {
+  callback = function() if vim.g.colors_name == "ash" then vim.cmd.redrawtabline() end end,
+})
+
+function M.ash()
+  local esc = function(s) return (s:gsub("%%", "%%%%")) end
+  local buf = vim.api.nvim_get_current_buf()
+  local mode = vim.fn.mode()
+  local out = { "%#AshMode# ", MODES[mode:sub(1, 1)] or mode, " " }
+  if vim.b[buf].ash_branch == nil and vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) ~= "" then
+    vim.b[buf].ash_branch = branch(buf)
+  end
+  local git = vim.b[buf].ash_branch
+  if git and git ~= "" then vim.list_extend(out, { "%#AshBranch# ", esc(git), " " }) end
+  if vim.bo[buf].buftype == "" then
+    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
+    vim.list_extend(out, { "%#AshFile# ", esc(name == "" and "[senza nome]" or name), vim.bo[buf].modified and " [+] " or " " })
+  end
+  out[#out + 1] = "%#AshBar#%="
+  local cur = vim.api.nvim_get_current_tabpage()
+  local tabs = vim.api.nvim_list_tabpages()
+  for i, t in ipairs(#tabs > 1 and tabs or {}) do   -- con una sola scheda il numero non serve
+    vim.list_extend(out, { "%", i, "T", t == cur and "%#AshTab# " or "%#AshTabOther# ", i, " " })
+  end
+  out[#out + 1] = "%T%#AshBar#%="
+  return table.concat(out)
+end
 return M

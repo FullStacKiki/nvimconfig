@@ -4,7 +4,7 @@ local M = {}
 local SAVE = vim.fn.stdpath("state") .. "/colorscheme"
 local KITTY = vim.fn.expand("~/.config/kitty/nvim-theme.conf")
 local DEFAULT = "tokyonight-storm"
-local FAVORITES = { "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day", "mrrobot", "phosphor", "paper", "void", "dusk", "ember", "goose", "vscode", "sublime" }
+local FAVORITES = { "tokyonight-storm", "tokyonight-night", "tokyonight-moon", "tokyonight-day", "mrrobot", "phosphor", "paper", "void", "dusk", "ember", "goose", "vscode", "sublime", "ash" }
 
 -- impostazioni extra di kitty per tema: in kitty_themes.lua, riletto ogni volta
 local EXTRA_FILE = vim.fn.stdpath("config") .. "/lua/kitty_themes.lua"
@@ -33,6 +33,45 @@ local function hex(group, key)
   return v and string.format("#%06x", v) or nil
 end
 
+-- SketchyBar: tema "editor" (~/.config/sketchybar/themes/editor), stessi colori e font di qui.
+-- La barra viene ricaricata solo se quel tema e' attivo.
+local BAR = vim.fn.expand("~/.config/sketchybar")
+local function sync_bar(name)
+  local dir = BAR .. "/themes/editor"
+  if not vim.uv.fs_stat(dir) then return end
+  local light = vim.o.background == "light"
+  local fg = hex("Normal", "fg") or (light and "#333333" or "#d4d4d4")
+  local bg = hex("Normal", "bg") or (light and "#ffffff" or "#000000")
+  local function first(key, default, ...)
+    for _, g in ipairs({ ... }) do
+      local v = hex(g, key)
+      if v then return v end
+    end
+    return default
+  end
+  local font = "MapleMono-NF-Bold"   -- quello di kitty.conf, se il tema non ne ha uno
+  for _, l in ipairs(kitty_extra(name)) do font = l:match("^font_family%s+(.+)$") or font end
+  local lines = { "# Scritto da nvim (Spazio uc) — tema: " .. name }
+  local function put(k, v) lines[#lines + 1] = k .. "=" .. v:gsub("#", "0xff") end
+  put("BG", bg)
+  put("FG", fg)
+  put("KW", first("fg", fg, "PreProc", "Keyword", "Statement"))
+  put("STR", first("fg", fg, "String"))
+  put("NUM", first("fg", fg, "Number", "Constant"))
+  put("TYPE", first("fg", fg, "@type", "Type"))
+  put("COMMENT", first("fg", fg, "Comment"))
+  put("CHIP", first("bg", fg, "StatusLine", "CursorLine"))
+  put("CHIPFG", first("fg", fg, "StatusLine"))
+  lines[#lines + 1] = "KFONT='" .. font .. "'"
+  local file = dir .. "/palette.sh"
+  local old = vim.uv.fs_stat(file) and vim.fn.readfile(file) or {}
+  if table.concat(old, "\n") == table.concat(lines, "\n") then return end
+  vim.fn.writefile(lines, file)
+  local active = vim.uv.fs_stat(BAR .. "/theme") and vim.fn.readfile(BAR .. "/theme")[1]
+  if active == "editor" then pcall(vim.system, { "sketchybar", "--reload" }, { detach = true }) end
+end
+M.sync_bar = sync_bar
+
 local function sync_kitty(name)
   local lines = { "# Scritto da nvim (Spazio uc) — tema: " .. name, "# Non modificare a mano: viene riscritto a ogni cambio tema." }
   local bg, fg = hex("Normal", "bg"), hex("Normal", "fg")
@@ -40,6 +79,7 @@ local function sync_kitty(name)
   if fg then lines[#lines + 1] = "foreground " .. fg end
   vim.list_extend(lines, kitty_extra(name))
   sync_zsh(name)
+  sync_bar(name)
   local old = vim.uv.fs_stat(KITTY) and vim.fn.readfile(KITTY) or {}
   if table.concat(old, "\n") == table.concat(lines, "\n") then return end
   vim.fn.writefile(lines, KITTY)

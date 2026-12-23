@@ -81,7 +81,7 @@ return {
     config = function()
       require("nvim-treesitter").install({
         "lua", "vim", "vimdoc", "markdown", "markdown_inline", "bash",
-        "c", "cpp", "python", "ocaml", "ocaml_interface",
+        "c", "cpp", "rust", "python", "ocaml", "ocaml_interface",
         "javascript", "typescript", "tsx", "html", "css", "json",
       })
       vim.api.nvim_create_autocmd("FileType", {
@@ -158,7 +158,30 @@ return {
           },
         }
       end
+      -- ash: modo, ramo e file sono già nella barra in alto (options_bar.lua); qui il resto
+      local function ash()
+        local bar = { fg = "#aaa7ab", bg = "#222222" }
+        local file = { fg = "#e4e9eb", bg = "#404448" }
+        local pos = { fg = "#3a3836", bg = "#d8d4d0" }
+        local all = { a = file, b = bar, c = bar, x = bar, y = file, z = pos }
+        return {
+          options = {
+            theme = { normal = all, insert = all, visual = all, replace = all, command = all, terminal = all, inactive = all },
+            globalstatus = true, component_separators = "", section_separators = "",
+            disabled_filetypes = { statusline = { "intro" } },
+          },
+          sections = {
+            lualine_a = { { function() return vim.fn.fnamemodify(vim.fn.getcwd(), ":t") end } },   -- cartella del progetto
+            lualine_b = { { "diff", colored = false } },
+            lualine_c = {},
+            lualine_x = { { "filetype", icons_enabled = false } },
+            lualine_y = { { "location", padding = 1 } },
+            lualine_z = { { "progress" } },
+          },
+        }
+      end
       local function opts()
+      if vim.g.colors_name == "ash" then return ash() end
       if vim.g.colors_name == "ember" then return plain() end
       if vim.g.colors_name == "vscode" or vim.g.colors_name == "sublime" then return vscode() end
       local c = palette()

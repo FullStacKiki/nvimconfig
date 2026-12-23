@@ -56,8 +56,10 @@ local function decorate(win)
   local file = vim.bo[buf].buftype == ""
   local ember = vim.g.colors_name == "ember"
   local vscode = vim.g.colors_name == "vscode" or vim.g.colors_name == "sublime"
-  vim.wo[win].statuscolumn = not file and "" or ember and numbers or vscode and vsnumbers or tilde
-  vim.wo[win].number = file and (ember or vscode)
+  local ash = vim.g.colors_name == "ash"   -- numeri relativi di vim, quello corrente a sinistra
+  vim.wo[win].statuscolumn = (not file or ash) and "" or ember and numbers or vscode and vsnumbers or tilde
+  vim.wo[win].number = file and (ember or vscode or ash)
+  vim.wo[win].relativenumber = file and ash
   vim.wo[win].list = file and vscode
   vim.wo[win].listchars = vim.g.colors_name == "sublime" and "space:·,tab:→ ,nbsp:␣"
     or vscode and "tab:│ ,leadmultispace:│ ,trail: ,nbsp:␣" or vim.o.listchars
@@ -72,9 +74,11 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TermOpen" }, {
 vim.api.nvim_create_autocmd("ColorScheme", {
   callback = function()
     local vscode = vim.g.colors_name == "vscode" or vim.g.colors_name == "sublime"
-    vim.o.showtabline = vscode and 2 or 0
-    vim.o.cmdheight = vscode and 0 or 1   -- vscode: barra di stato attaccata al fondo
-    vim.o.tabline = vscode and "%!v:lua.require'options_bar'.tabline()" or ""
+    local ash = vim.g.colors_name == "ash"
+    vim.o.showtabline = (vscode or ash) and 2 or 0
+    vim.o.cmdheight = (vscode or ash) and 0 or 1   -- vscode: barra di stato attaccata al fondo
+    vim.o.tabline = vscode and "%!v:lua.require'options_bar'.tabline()"
+      or ash and "%!v:lua.require'options_bar'.ash()" or ""
     for _, w in ipairs(vim.api.nvim_list_wins()) do decorate(w) end
   end,
 })

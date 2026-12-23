@@ -279,6 +279,38 @@ T.sublime = {
   },
 }
 
+-- ash: grigio scuro quasi senza colore, Iosevka SemiBold (stretto, con le legature: -> diventa una freccia)
+T.ash = {
+  "font_family      IosevkaNFM-SemiBold",
+  "bold_font        auto",
+  "italic_font      auto",
+  "bold_italic_font auto",
+  "font_size        17.5",
+  "modify_font cell_width 100%",
+  "modify_font cell_height 100%",
+  "disable_ligatures never",
+  "text_composition_strategy platform",
+  "background_opacity 1.0",
+  "cursor #d4d4d4", "cursor_text_color #222222",
+  "selection_background #3d4144", "selection_foreground none",
+  "color0 #222222", "color8 #757375", "color1 #d98e84", "color9 #d98e84",
+  "color2 #dcdcdc", "color10 #eeeeee", "color3 #e6e4b0", "color11 #e6e4b0",
+  "color4 #aaa7ab", "color12 #c4c1c5", "color5 #a4988c", "color13 #bdb1a5",
+  "color6 #a19f9c", "color14 #bab8b5", "color7 #dcdcdc", "color15 #eeeeee",
+  zsh = {
+    "ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#757375'",
+    "ZSH_HIGHLIGHT_STYLES[command]='fg=#eeeeee'",
+    "ZSH_HIGHLIGHT_STYLES[builtin]='fg=#eeeeee'",
+    "ZSH_HIGHLIGHT_STYLES[alias]='fg=#e6e4b0'",
+    "ZSH_HIGHLIGHT_STYLES[arg0]='fg=#eeeeee'",
+    "ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#d98e84'",
+    "ZSH_HIGHLIGHT_STYLES[path]='fg=#aaa7ab,underline'",
+    "ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#a4988c'",
+    "ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#a4988c'",
+    "ZSH_HIGHLIGHT_STYLES[comment]='fg=#757375'",
+  },
+}
+
 -- Tokyo Night (tutte e quattro le varianti): font più piccolo e lineare del Maple Mono di kitty.conf
 local tokyo = {
   "font_family      JetBrainsMono Nerd Font Mono",
